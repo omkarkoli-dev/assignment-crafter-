@@ -19,19 +19,26 @@ export function PdfPreviewPane() {
   // Debounced 1.5s PDF rebuild after editing stops (exact spec rule)
   useEffect(() => {
     if (!doc) return;
-    setStatus('building');
+    let cancelled = false;
     const timer = setTimeout(async () => {
+      if (cancelled) return;
+      setStatus('building');
       try {
         const bytes = await buildPdfBytes(doc);
+        if (cancelled) return;
         setPdfBytes(bytes);
         setErrorMsg('');
         setStatus('ready');
       } catch (err) {
+        if (cancelled) return;
         setErrorMsg(err instanceof Error ? err.message : 'Preview build failed');
         setStatus('error');
       }
     }, 1500);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [doc]);
 
   // Render selected page with pdfjs-dist onto crisp white paper canvas

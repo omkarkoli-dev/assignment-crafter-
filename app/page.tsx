@@ -31,6 +31,10 @@ import {
 import { usePwa } from '@/components/pwa/PwaProvider';
 import { Button, Card, Dialog, SegmentedControl, useToast } from '@/components/ui';
 
+function createProjectId(): string {
+  return `proj-${Date.now()}`;
+}
+
 export default function HomePage() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -103,14 +107,14 @@ export default function HomePage() {
 
   const handleOpenTemplate = async (tplDoc: ProjectRecord['doc']) => {
     const clone = structuredClone(tplDoc);
-    clone.id = `proj-${Date.now()}`;
+    clone.id = createProjectId();
     await saveProject(clone);
     router.push(`/editor/?id=${encodeURIComponent(clone.id)}`);
   };
 
   const handleDuplicateProject = async (proj: ProjectRecord) => {
     const clone = structuredClone(proj.doc);
-    clone.id = `proj-${Date.now()}`;
+    clone.id = createProjectId();
     clone.meta.title = `${clone.meta.title} (Copy)`;
     await saveProject(clone);
     setProjects(await listProjects());

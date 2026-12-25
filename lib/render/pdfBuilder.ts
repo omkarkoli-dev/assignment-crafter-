@@ -444,7 +444,7 @@ export function buildPdfDefinition(doc: AssignmentDoc): TDocumentDefinitions {
       title: doc.meta.title,
       author: 'AssignCraft',
     },
-    pageSize: doc.theme.page.size,
+    pageSize: doc.theme.page.size === 'Letter' ? 'LETTER' : 'A4',
     pageOrientation: doc.theme.page.orientation,
     pageMargins: resolved.marginsPt,
     defaultStyle: {

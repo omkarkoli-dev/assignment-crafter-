@@ -36,7 +36,7 @@
   --space-7: 48px;
 
   /* Typography */
-  --font-ui: var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --fs-caption: 12px;
   --fs-body: 14px;
   --fs-input: 16px;

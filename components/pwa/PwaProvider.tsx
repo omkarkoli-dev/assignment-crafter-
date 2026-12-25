@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { requestPersistentStorage } from '@/lib/storage/db';
 import { Button } from '@/components/ui';
 
@@ -25,25 +25,42 @@ const PwaContext = createContext<PwaContextValue>({
   promptInstall: async () => undefined,
 });
 
+function subscribeOnline(callback: () => void) {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
+
+function getOfflineSnapshot() {
+  return !navigator.onLine;
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getIosSafariSnapshot() {
+  const ua = navigator.userAgent;
+  const isIos = /iPad|iPhone|iPod/.test(ua);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+  return isIos && !isStandalone;
+}
+
+function getServerFalseSnapshot() {
+  return false;
+}
+
 export function PwaProvider({ children }: { children: React.ReactNode }) {
-  const [isOffline, setIsOffline] = useState(false);
+  const isOffline = useSyncExternalStore(subscribeOnline, getOfflineSnapshot, getServerFalseSnapshot);
+  const isIosSafari = useSyncExternalStore(subscribeNoop, getIosSafariSnapshot, getServerFalseSnapshot);
   const [offlineReady, setOfflineReady] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
-  const [isIosSafari, setIsIosSafari] = useState(false);
 
   useEffect(() => {
-    setIsOffline(!navigator.onLine);
-    const onOnline = () => setIsOffline(false);
-    const onOffline = () => setIsOffline(true);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-
-    const ua = navigator.userAgent;
-    const isIos = /iPad|iPhone|iPod/.test(ua);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-    setIsIosSafari(isIos && !isStandalone);
-
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -75,8 +92,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     }
 
     return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
     };
   }, []);
