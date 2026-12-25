@@ -1,0 +1,10 @@
+ASSIGNMENT NO. 10
+CAPSTONE PROJECT GUIDELINES
+
+Note: This document is for guidelines only. No student answer lines should be generated.
+
+Part 1: Submission Rules
+1. Upload the final report in PDF format before Friday.
+2. Include an architecture diagram and test summary.
+
+Q.1 Prepare a brief executive summary for your viva panel.
